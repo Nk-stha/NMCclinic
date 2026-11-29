@@ -131,7 +131,8 @@ cms_header('Media', $admin, 'media');
           <div class="field" style="margin-bottom:18px">
             <label for="image">Image File</label>
             <input class="input" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
-            <p class="hint">Allowed: JPG, PNG, WebP. Maximum file size: 2MB.</p>
+            <p class="hint">Allowed: JPG, PNG, WebP. Images wider than 1600px are automatically resized and converted to WebP before upload (max 5MB).</p>
+            <div id="image-opt-status" class="hint" role="status" style="margin-top:8px;display:none;font-weight:600"></div>
           </div>
         <?php endif; ?>
 
@@ -221,4 +222,57 @@ cms_header('Media', $admin, 'media');
     </section>
   </div>
 </section>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var input = document.getElementById('image');
+  var statusEl = document.getElementById('image-opt-status');
+  if (!input || !statusEl || !window.NmcImageOptimizer) return;
+
+  var form = input.closest('form');
+  var submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+  var optimizing = false;
+  var lastOptimizedFile = null;
+
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      if (optimizing) {
+        e.preventDefault();
+      }
+    });
+  }
+
+  input.addEventListener('change', function () {
+    var file = input.files && input.files[0];
+    if (!file || file === lastOptimizedFile) return;
+
+    optimizing = true;
+    if (submitBtn) submitBtn.disabled = true;
+    statusEl.style.display = 'block';
+    statusEl.style.color = 'var(--primary)';
+    statusEl.textContent = 'Optimizing ' + file.name + ' (' + window.NmcImageOptimizer.formatBytes(file.size) + ')...';
+
+    window.NmcImageOptimizer.optimize(file)
+      .then(function (res) {
+        if (typeof DataTransfer === 'function') {
+          var dt = new DataTransfer();
+          dt.items.add(res.file);
+          lastOptimizedFile = res.file;
+          input.files = dt.files;
+        }
+        var fmt = window.NmcImageOptimizer.formatBytes;
+        var dims = res.width ? ' · ' + res.width + 'x' + res.height : '';
+        statusEl.style.color = 'var(--primary2)';
+        statusEl.textContent = res.file.name + ': ' + fmt(res.originalSize) + ' \u2192 ' + fmt(res.optimizedSize) + ' (-' + res.savingsPct + '%)' + dims;
+      })
+      .catch(function (err) {
+        statusEl.style.color = 'var(--danger)';
+        statusEl.textContent = 'Optimization error: ' + err.message;
+      })
+      .finally(function () {
+        optimizing = false;
+        if (submitBtn) submitBtn.disabled = false;
+      });
+  });
+});
+</script>
 <?php cms_footer(); ?>

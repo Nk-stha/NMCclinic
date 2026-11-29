@@ -210,6 +210,7 @@ function cms_footer(): void
   </main>
 </div>
 
+<script src="assets/image-optimizer.js?v=1"></script>
 <script>
 // Global Image Picker & Dynamic Upload Handler
 (function () {
@@ -294,7 +295,7 @@ function cms_footer(): void
     }
   });
 
-  // AJAX Direct Upload Handler
+  // AJAX Direct Upload Handler (with client-side resize + WebP optimization & upload progress)
   document.addEventListener('change', function (e) {
     if (!e.target.classList.contains('img-picker-file-input')) return;
     var fileInput = e.target;
@@ -302,33 +303,66 @@ function cms_footer(): void
     if (!file) return;
 
     var picker = fileInput.closest('.image-picker-field');
+    if (!picker || picker.dataset.busy === '1') return;
+    picker.dataset.busy = '1';
+    fileInput.disabled = true;
+
     var statusEl = picker.querySelector('.img-picker-status');
+    var fmt = window.NmcImageOptimizer ? window.NmcImageOptimizer.formatBytes : function (b) { return b + ' B'; };
     statusEl.style.display = 'block';
     statusEl.style.color = 'var(--primary)';
-    statusEl.textContent = 'Uploading ' + file.name + '...';
+    statusEl.textContent = 'Optimizing ' + file.name + ' (' + fmt(file.size) + ')...';
 
     var form = fileInput.closest('form');
     var csrfInput = (form && form.querySelector('input[name="csrf_token"]')) || document.querySelector('input[name="csrf_token"]');
     var token = csrfInput ? csrfInput.value : '';
 
-    var formData = new FormData();
-    formData.append('file', file);
-    formData.append('csrf_token', token);
+    var optPromise = window.NmcImageOptimizer
+      ? window.NmcImageOptimizer.optimize(file)
+      : Promise.resolve({ file: file, originalSize: file.size, optimizedSize: file.size, savingsPct: 0 });
 
-    fetch('media-upload.php', {
-      method: 'POST',
-      body: formData,
-      headers: {
-        'X-CSRF-TOKEN': token
-      }
+    optPromise.then(function (opt) {
+      var uploadFile = opt.file;
+      var summary = opt.optimizedSize < opt.originalSize
+        ? fmt(opt.originalSize) + ' \u2192 ' + fmt(opt.optimizedSize) + ' (-' + opt.savingsPct + '%)'
+        : fmt(opt.optimizedSize);
+
+      return new Promise(function (resolve, reject) {
+        var formData = new FormData();
+        formData.append('file', uploadFile);
+        formData.append('csrf_token', token);
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', 'media-upload.php', true);
+        xhr.setRequestHeader('X-CSRF-TOKEN', token);
+
+        if (xhr.upload) {
+          xhr.upload.onprogress = function (ev) {
+            if (ev.lengthComputable) {
+              var pct = Math.round((ev.loaded / ev.total) * 100);
+              statusEl.textContent = 'Uploading ' + uploadFile.name + ' (' + summary + ') \u2014 ' + pct + '%';
+            }
+          };
+        }
+
+        xhr.onload = function () {
+          try {
+            var data = JSON.parse(xhr.responseText || '{}');
+            if (xhr.status >= 200 && xhr.status < 300 && data.success) {
+              resolve({ data: data, summary: summary });
+            } else {
+              reject(new Error(data.error || 'Upload failed (' + xhr.status + ')'));
+            }
+          } catch (parseErr) {
+            reject(new Error('Invalid server response during upload.'));
+          }
+        };
+        xhr.onerror = function () { reject(new Error('Network error during upload.')); };
+        xhr.send(formData);
+      });
     })
-    .then(function (res) { return res.json(); })
-    .then(function (data) {
-      if (!data.success) {
-        throw new Error(data.error || 'Upload failed');
-      }
-
-      var media = data.media;
+    .then(function (res) {
+      var media = res.data.media;
       picker.querySelector('.img-picker-value').value = media.id;
       var thumb = picker.querySelector('.img-picker-thumb');
       thumb.src = '../' + media.file_path.replace(/^\/+/, '');
@@ -339,14 +373,16 @@ function cms_footer(): void
       if (clearBtn) clearBtn.style.display = 'inline-flex';
 
       statusEl.style.color = 'var(--primary2)';
-      statusEl.textContent = 'Uploaded & selected successfully!';
-      setTimeout(function () { statusEl.style.display = 'none'; }, 3000);
+      statusEl.textContent = 'Uploaded (' + res.summary + ') & selected!';
+      setTimeout(function () { statusEl.style.display = 'none'; }, 5000);
     })
     .catch(function (err) {
       statusEl.style.color = 'var(--danger)';
       statusEl.textContent = 'Upload error: ' + err.message;
     })
     .finally(function () {
+      picker.dataset.busy = '0';
+      fileInput.disabled = false;
       fileInput.value = '';
     });
   });
