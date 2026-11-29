@@ -42,6 +42,7 @@ function seo_save_for_target(string $targetType, int $targetId, array $data): in
 
     $metaTitle = trim((string) ($data['seo_meta_title'] ?? $data['meta_title'] ?? ''));
     $metaDesc = trim((string) ($data['seo_meta_description'] ?? $data['meta_description'] ?? ''));
+    $metaKeywords = trim((string) ($data['seo_meta_keywords'] ?? $data['meta_keywords'] ?? ''));
     $canonical = trim((string) ($data['seo_canonical_url'] ?? $data['canonical_url'] ?? ''));
     $robotsIndex = isset($data['seo_robots_index']) ? (int) $data['seo_robots_index'] : (isset($data['robots_index']) ? (int) $data['robots_index'] : 1);
     $robotsFollow = isset($data['seo_robots_follow']) ? (int) $data['seo_robots_follow'] : (isset($data['robots_follow']) ? (int) $data['robots_follow'] : 1);
@@ -58,6 +59,7 @@ function seo_save_for_target(string $targetType, int $targetId, array $data): in
             'UPDATE seo_metadata SET
                 meta_title = :meta_title,
                 meta_description = :meta_description,
+                meta_keywords = :meta_keywords,
                 canonical_url = :canonical_url,
                 robots_index = :robots_index,
                 robots_follow = :robots_follow,
@@ -72,6 +74,7 @@ function seo_save_for_target(string $targetType, int $targetId, array $data): in
             ':id' => (int) $existing['id'],
             ':meta_title' => $metaTitle,
             ':meta_description' => $metaDesc,
+            ':meta_keywords' => $metaKeywords !== '' ? $metaKeywords : null,
             ':canonical_url' => $canonical !== '' ? $canonical : null,
             ':robots_index' => $robotsIndex,
             ':robots_follow' => $robotsFollow,
@@ -87,10 +90,10 @@ function seo_save_for_target(string $targetType, int $targetId, array $data): in
 
     $stmt = db()->prepare(
         "INSERT INTO seo_metadata (
-            {$column}, meta_title, meta_description, canonical_url, robots_index, robots_follow,
+            {$column}, meta_title, meta_description, meta_keywords, canonical_url, robots_index, robots_follow,
             og_title, og_description, og_image_id, twitter_card, schema_json_override
         ) VALUES (
-            :target_id, :meta_title, :meta_description, :canonical_url, :robots_index, :robots_follow,
+            :target_id, :meta_title, :meta_description, :meta_keywords, :canonical_url, :robots_index, :robots_follow,
             :og_title, :og_description, :og_image_id, :twitter_card, :schema_json_override
         )"
     );
@@ -98,6 +101,7 @@ function seo_save_for_target(string $targetType, int $targetId, array $data): in
         ':target_id' => $targetId,
         ':meta_title' => $metaTitle,
         ':meta_description' => $metaDesc,
+        ':meta_keywords' => $metaKeywords !== '' ? $metaKeywords : null,
         ':canonical_url' => $canonical !== '' ? $canonical : null,
         ':robots_index' => $robotsIndex,
         ':robots_follow' => $robotsFollow,
@@ -118,6 +122,7 @@ function render_seo_form_section(array $seoData, array $mediaOptions, string $ta
 {
     $metaTitle = (string) ($seoData['seo_meta_title'] ?? $seoData['meta_title'] ?? '');
     $metaDesc = (string) ($seoData['seo_meta_description'] ?? $seoData['meta_description'] ?? '');
+    $metaKeywords = (string) ($seoData['seo_meta_keywords'] ?? $seoData['meta_keywords'] ?? '');
     $canonical = (string) ($seoData['seo_canonical_url'] ?? $seoData['canonical_url'] ?? '');
     $robotsIndex = isset($seoData['seo_robots_index']) ? (int) $seoData['seo_robots_index'] : (isset($seoData['robots_index']) ? (int) $seoData['robots_index'] : 1);
     $robotsFollow = isset($seoData['seo_robots_follow']) ? (int) $seoData['seo_robots_follow'] : (isset($seoData['robots_follow']) ? (int) $seoData['robots_follow'] : 1);
@@ -180,6 +185,12 @@ function render_seo_form_section(array $seoData, array $mediaOptions, string $ta
             </div>
             <textarea class="textarea" id="seo_meta_description" name="seo_meta_description" rows="3" maxlength="500" placeholder="Leave blank to auto-generate from content excerpt"><?= e($metaDesc) ?></textarea>
             <p class="hint">Recommended: 120–155 characters summarizing key patient benefits or clinical advice.</p>
+          </div>
+
+          <div class="field" style="grid-column:1/-1">
+            <label for="seo_meta_keywords">Meta Keywords</label>
+            <input class="input" id="seo_meta_keywords" name="seo_meta_keywords" type="text" maxlength="500" value="<?= e($metaKeywords) ?>" placeholder="e.g. NMC clinic, health guide, Butwal">
+            <p class="hint">Optional comma-separated keywords for this article.</p>
           </div>
 
           <div class="field" style="grid-column:1/-1">

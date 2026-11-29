@@ -78,18 +78,28 @@ $phoneSvg = static fn (string $stroke): string => '<svg width="22" height="22" v
 
   <!-- ============ SERVICES ============ -->
   <section class="wrap home-pad-svc" id="services">
-    <div class="head-stack">
-      <h2 class="section-title"><?= c_heading($p['services'], 'heading') ?></h2>
-      <p class="section-lead"><?= c($p['services'], 'subheading') ?></p>
+    <div class="head-row">
+      <div class="head-stack">
+        <h2 class="section-title"><?= c_heading($p['services'], 'heading') ?></h2>
+        <p class="section-lead"><?= c($p['services'], 'subheading') ?></p>
+      </div>
+      <a class="link-cta inline" href="<?= c_href((string) $p['services']['primary_cta_url']) ?>"><?= c($p['services'], 'primary_cta_label') ?> <?= $arrow ?></a>
     </div>
 <?php if ($specialties): ?>
-    <div class="bento" data-reveal>
-<?php foreach ($specialties as $s): ?>
+    <div class="svc-grid" data-reveal>
+<?php foreach ($specialties as $s):
+    $svcDesc = trim((string) $s['short_description']);
+    if ($svcDesc === '' && !empty($s['points'])) {
+        $svcDesc = implode(' · ', array_slice($s['points'], 0, 2));
+    }
+?>
         <article class="card card-hover svc-card">
-          <span class="icon-badge"><?= content_icons()['generic'] ?></span>
+          <span class="icon-badge"><?= spec_icon($s['slug']) ?></span>
           <h3><?= public_e($s['title']) ?></h3>
-          <p><?= public_e($s['short_description']) ?></p>
-          <a class="link-cta inline" href="<?= c_href('specialties#' . rawurlencode($s['slug'])) ?>"><?= c($p['services'], 'card_link_label') ?> <?= $arrow ?></a>
+<?php if ($svcDesc !== ''): ?>
+          <p><?= public_e($svcDesc) ?></p>
+<?php endif; ?>
+          <a class="link-cta inline" href="<?= c_href('specialties#' . rawurlencode($s['slug'])) ?>" aria-label="<?= public_e($p['services']['card_link_label'] . ' about ' . $s['title']) ?>"><?= c($p['services'], 'card_link_label') ?> <?= $arrow ?></a>
         </article>
 <?php endforeach; ?>
     </div>

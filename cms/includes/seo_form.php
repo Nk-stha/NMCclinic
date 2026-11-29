@@ -14,6 +14,7 @@ function seo_default(): array
         'blog_post_id' => '',
         'meta_title' => '',
         'meta_description' => '',
+        'meta_keywords' => '',
         'canonical_url' => '',
         'robots_index' => 1,
         'robots_follow' => 1,
@@ -111,6 +112,7 @@ function seo_from_post(): array
     $seo['target_id'] = trim((string) ($_POST['target_id'] ?? ''));
     $seo['meta_title'] = trim((string) ($_POST['meta_title'] ?? ''));
     $seo['meta_description'] = trim((string) ($_POST['meta_description'] ?? ''));
+    $seo['meta_keywords'] = trim((string) ($_POST['meta_keywords'] ?? ''));
     $seo['canonical_url'] = trim((string) ($_POST['canonical_url'] ?? ''));
     $seo['robots_index'] = isset($_POST['robots_index']) ? 1 : 0;
     $seo['robots_follow'] = isset($_POST['robots_follow']) ? 1 : 0;
@@ -189,6 +191,10 @@ function seo_validate(array $seo, ?int $currentId = null): array
         $errors[] = 'Meta description must be 500 characters or less.';
     }
 
+    if ($seo['meta_keywords'] !== '' && strlen($seo['meta_keywords']) > 500) {
+        $errors[] = 'Meta keywords must be 500 characters or less.';
+    }
+
     if ($seo['canonical_url'] !== '' && !filter_var($seo['canonical_url'], FILTER_VALIDATE_URL)) {
         $errors[] = 'Canonical URL must be a valid absolute URL.';
     }
@@ -226,9 +232,9 @@ function seo_save(array $seo, ?int $id = null): int
     if ($id === null) {
         $stmt = db()->prepare(
             'INSERT INTO seo_metadata
-             (page_id, doctor_id, blog_post_id, meta_title, meta_description, canonical_url, robots_index, robots_follow, og_title, og_description, og_image_id, twitter_card, schema_json_override)
+             (page_id, doctor_id, blog_post_id, meta_title, meta_description, meta_keywords, canonical_url, robots_index, robots_follow, og_title, og_description, og_image_id, twitter_card, schema_json_override)
              VALUES
-             (:page_id, :doctor_id, :blog_post_id, :meta_title, :meta_description, :canonical_url, :robots_index, :robots_follow, :og_title, :og_description, :og_image_id, :twitter_card, :schema_json_override)'
+             (:page_id, :doctor_id, :blog_post_id, :meta_title, :meta_description, :meta_keywords, :canonical_url, :robots_index, :robots_follow, :og_title, :og_description, :og_image_id, :twitter_card, :schema_json_override)'
         );
     } else {
         $stmt = db()->prepare(
@@ -238,6 +244,7 @@ function seo_save(array $seo, ?int $id = null): int
                  blog_post_id = :blog_post_id,
                  meta_title = :meta_title,
                  meta_description = :meta_description,
+                 meta_keywords = :meta_keywords,
                  canonical_url = :canonical_url,
                  robots_index = :robots_index,
                  robots_follow = :robots_follow,
@@ -260,6 +267,7 @@ function seo_save(array $seo, ?int $id = null): int
     }
     $stmt->bindValue(':meta_title', $seo['meta_title']);
     $stmt->bindValue(':meta_description', $seo['meta_description']);
+    $stmt->bindValue(':meta_keywords', $seo['meta_keywords'] !== '' ? $seo['meta_keywords'] : null);
     $stmt->bindValue(':canonical_url', $seo['canonical_url'] !== '' ? $seo['canonical_url'] : null);
     $stmt->bindValue(':robots_index', (int) $seo['robots_index'], PDO::PARAM_INT);
     $stmt->bindValue(':robots_follow', (int) $seo['robots_follow'], PDO::PARAM_INT);
@@ -305,6 +313,11 @@ function seo_render_form(array $seo, array $targetOptions, array $mediaOptions, 
           <div class="field full">
             <label for="meta_description">Meta Description</label>
             <textarea class="textarea" id="meta_description" name="meta_description" rows="4" maxlength="500" required><?= e((string) $seo['meta_description']) ?></textarea>
+          </div>
+          <div class="field full">
+            <label for="meta_keywords">Meta Keywords</label>
+            <input class="input" id="meta_keywords" name="meta_keywords" type="text" maxlength="500" value="<?= e((string) ($seo['meta_keywords'] ?? '')) ?>" placeholder="e.g. NMC clinic, Butwal doctors, lab tests">
+            <p class="hint">Optional comma-separated keywords for this page.</p>
           </div>
           <div class="field full">
             <label for="canonical_url">Canonical URL</label>

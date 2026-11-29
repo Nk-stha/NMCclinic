@@ -87,6 +87,8 @@ function content_registry(): array
             'services' => ['label' => 'Services (cards come from Specialties)', 'fields' => [
                 'heading' => ['type' => 'heading', 'label' => 'Heading', 'max' => 90, 'required' => true, 'default' => 'Care for the health needs that matter most'],
                 'subheading' => ['type' => 'text', 'label' => 'Lead text', 'max' => 250, 'required' => false, 'default' => 'From your first consultation to diagnosis and recovery, in one clinic at Traffic Chowk.'],
+                'primary_cta_label' => ['type' => 'text', 'label' => 'Section link label', 'max' => 40, 'required' => true, 'default' => 'View all specialties'],
+                'primary_cta_url' => ['type' => 'url', 'label' => 'Section link', 'max' => 200, 'required' => true, 'default' => 'specialties'],
                 'card_link_label' => ['type' => 'text', 'label' => 'Card link label', 'max' => 30, 'required' => true, 'default' => 'Learn more'],
                 'empty_message' => ['type' => 'textarea', 'label' => 'Message when no specialties are published', 'max' => 200, 'required' => true, 'default' => 'Our services are being updated. Please call us to ask about a specialty.'],
             ], 'items' => null],
