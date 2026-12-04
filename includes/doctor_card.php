@@ -28,7 +28,7 @@ function render_doctor_card(array $d, array $labels, bool $home): void
             <p class="doc-reg"><?= c($labels, 'card_reg_prefix') ?> <?= public_e($d['registration_number']) ?></p>
 <?php endif; ?>
 <?php if ($hours !== ''): ?>
-            <div class="doc-hours"><?= $calendar ?> <?= public_e($hours) ?></div>
+            <div class="doc-hours"><?= $calendar ?> <span><?= public_e($hours) ?></span></div>
 <?php endif; ?>
             <div class="doc-actions">
               <a class="<?= $home ? 'doc-view' : 'doc-view-solid' ?>" href="<?= c_href((string) $labels['card_cta_url']) ?>"><?= c($labels, 'card_cta_label') ?></a>

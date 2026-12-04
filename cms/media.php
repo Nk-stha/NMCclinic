@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$id || !media_soft_delete((int) $id)) {
                 $errors[] = 'Media item could not be deleted.';
             } else {
-                $_SESSION['media_toast'] = ['type' => 'success', 'message' => 'Media item removed from CMS lists.'];
+                $_SESSION['media_toast'] = ['type' => 'success', 'message' => 'Image deleted.'];
                 header('Location: media.php');
                 exit;
             }
@@ -171,11 +171,11 @@ cms_header('Media', $admin, 'media');
       </form>
 
       <?php if ($editMedia): ?>
-        <form method="post" action="media.php" onsubmit="return confirm('Remove this media item from CMS lists? The physical file will be kept.');" style="margin-top:18px">
+        <form method="post" action="media.php" onsubmit="return confirm('Delete this image? Pages using it will show their default image instead.');" style="margin-top:18px">
           <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
           <input type="hidden" name="action" value="delete">
           <input type="hidden" name="id" value="<?= e((string) $editMedia['id']) ?>">
-          <button class="secondary-btn" style="border-color:var(--danger);color:var(--danger)" type="submit">Remove From CMS</button>
+          <button class="secondary-btn" style="border-color:var(--danger);color:var(--danger)" type="submit">Delete Image</button>
         </form>
       <?php endif; ?>
     </section>
@@ -196,7 +196,6 @@ cms_header('Media', $admin, 'media');
                 <th>Metadata</th>
                 <th>Size</th>
                 <th>Public</th>
-                <th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -208,10 +207,18 @@ cms_header('Media', $admin, 'media');
                   <td>
                     <strong><?= e((string) ($item['alt_text'] ?: $item['file_path'])) ?></strong>
                     <p class="hint"><?= e((string) $item['mime_type']) ?> · <?= e((string) $item['file_path']) ?></p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                      <a class="secondary-btn" style="padding:8px 12px" href="media.php?edit=<?= e((string) $item['id']) ?>">Edit</a>
+                      <form method="post" action="media.php" onsubmit="return confirm('Delete this image? Pages using it will show their default image instead.');">
+                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="id" value="<?= e((string) $item['id']) ?>">
+                        <button class="secondary-btn" style="padding:8px 12px;border-color:var(--danger);color:var(--danger)" type="submit" aria-label="Delete <?= e((string) ($item['alt_text'] ?: $item['file_path'])) ?>">Delete</button>
+                      </form>
+                    </div>
                   </td>
                   <td><?= e(media_size_label((int) $item['file_size'])) ?><p class="hint"><?= e((string) $item['width']) ?>x<?= e((string) $item['height']) ?></p></td>
                   <td><?= (int) $item['is_public'] === 1 ? 'Yes' : 'No' ?></td>
-                  <td><a class="secondary-btn" style="padding:8px 12px" href="media.php?edit=<?= e((string) $item['id']) ?>">Edit</a></td>
                 </tr>
               <?php endforeach; ?>
             </tbody>

@@ -17,7 +17,7 @@ $ct = site_contact_defaults();
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..800;1,500..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261126b">
+<link rel="stylesheet" href="assets/style.css?v=20261204b">
 </head>
 <body>
 <a class="skip-link" href="#top"><?= c(page_content('global')['header'], 'skip_label') ?></a>
@@ -43,7 +43,8 @@ $ct = site_contact_defaults();
   <!-- ============ INTRO ============ -->
   <section class="wrap split">
     <div class="split-media">
-      <div class="photo-ph ratio-4x3"><span><?= c($in, 'photo_placeholder') ?></span></div>
+<?php $photo = c_img($in, 'primary_media_id'); ?>
+      <div class="photo-ph ratio-4x3"><?php if ($photo['src'] !== ''): ?><img src="<?= $photo['src'] ?>" alt="<?= $photo['alt'] ?>" loading="lazy" decoding="async"><?php else: ?><span><?= c($in, 'photo_placeholder') ?></span><?php endif; ?></div>
       <div class="stat-badge">
         <div class="stat-badge-num"><?= c($in, 'stat_value') ?></div>
         <div class="stat-badge-txt"><?= nl2br(c($in, 'stat_label'), false) ?></div>

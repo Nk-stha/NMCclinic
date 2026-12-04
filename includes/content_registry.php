@@ -229,7 +229,8 @@ function content_registry(): array
                 'subheading' => ['type' => 'text', 'label' => 'Lead text', 'max' => 250, 'required' => false, 'default' => 'We bring specialist care, diagnostics, and rehabilitation together in one welcoming clinic in Butwal, so getting the care you need feels simpler and closer to home.'],
             ], 'items' => null],
             'intro' => ['label' => 'Intro', 'fields' => [
-                'photo_placeholder' => ['type' => 'text', 'label' => 'Photo placeholder text', 'max' => 60, 'required' => false, 'default' => 'clinic / reception photo'],
+                'primary_media_id' => ['type' => 'image', 'label' => 'Photo', 'max' => 0, 'required' => false, 'default' => ['src' => '', 'alt' => '']],
+                'photo_placeholder' => ['type' => 'text', 'label' => 'Text shown when no photo is picked', 'max' => 60, 'required' => false, 'default' => 'clinic / reception photo'],
                 'stat_value' => ['type' => 'text', 'label' => 'Badge number', 'max' => 10, 'required' => true, 'default' => '6'],
                 'stat_label' => ['type' => 'textarea', 'label' => 'Badge text (new line = line break)', 'max' => 60, 'required' => true, 'default' => "specialties in\none clinic"],
                 'heading' => ['type' => 'heading', 'label' => 'Heading', 'max' => 90, 'required' => true, 'default' => 'Healthcare that feels personal'],
