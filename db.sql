@@ -471,6 +471,7 @@ CREATE TABLE seo_metadata (
   blog_post_id BIGINT UNSIGNED NULL,
   meta_title VARCHAR(255) NOT NULL,
   meta_description VARCHAR(500) NOT NULL,
+  meta_keywords VARCHAR(500) NULL,
   canonical_url VARCHAR(500) NULL,
   robots_index TINYINT(1) NOT NULL DEFAULT 1,
   robots_follow TINYINT(1) NOT NULL DEFAULT 1,

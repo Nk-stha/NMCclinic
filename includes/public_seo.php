@@ -167,6 +167,7 @@ function public_seo_for_page_type(string $pageType): array
         'page_type' => $pageType,
         'title' => (string) $row['meta_title'],
         'description' => (string) $row['meta_description'],
+        'keywords' => trim((string) ($row['meta_keywords'] ?? '')),
         // Seeded rows point at localhost .html files; only trust a canonical an editor actually set.
         'canonical' => ($row['canonical_url'] && !preg_match('#localhost|\.html$#', (string) $row['canonical_url']))
             ? (string) $row['canonical_url'] : $canonical,
@@ -186,6 +187,9 @@ function public_render_seo_meta(array $seo, string $ogType = 'website'): void
     ?>
 <title><?= public_e($seo['title']) ?></title>
 <meta name="description" content="<?= public_e($seo['description']) ?>">
+<?php if (!empty($seo['keywords'])): ?>
+<meta name="keywords" content="<?= public_e((string) $seo['keywords']) ?>">
+<?php endif; ?>
 <link rel="canonical" href="<?= public_e($seo['canonical']) ?>">
 <meta name="robots" content="<?= public_e($seo['robots']) ?>">
 <meta property="og:site_name" content="NMC Clinic">

@@ -107,26 +107,48 @@ function media_soft_delete(int $id): bool
 
 function media_upload(array $file, array $metadata): int
 {
-    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+    $errorCode = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($errorCode === UPLOAD_ERR_INI_SIZE || $errorCode === UPLOAD_ERR_FORM_SIZE) {
+        throw new RuntimeException('Image exceeds the server upload limit (upload_max_filesize / post_max_size).');
+    }
+    if ($errorCode !== UPLOAD_ERR_OK) {
         throw new RuntimeException('Image upload failed. Please choose a valid image file.');
     }
 
-    $maxBytes = 2 * 1024 * 1024;
-    if ((int) $file['size'] <= 0 || (int) $file['size'] > $maxBytes) {
-        throw new RuntimeException('Image must be 2MB or smaller.');
+    $maxBytes = 5 * 1024 * 1024;
+    if ((int) ($file['size'] ?? 0) <= 0 || (int) $file['size'] > $maxBytes) {
+        throw new RuntimeException('Image must be 5MB or smaller.');
     }
 
-    $tmpName = (string) $file['tmp_name'];
-    $finfo = new finfo(FILEINFO_MIME_TYPE);
-    $mime = (string) $finfo->file($tmpName);
-    $allowed = media_allowed_mimes();
-    if (!isset($allowed[$mime])) {
-        throw new RuntimeException('Only JPG, PNG, and WebP images are allowed.');
+    $tmpName = (string) ($file['tmp_name'] ?? '');
+    if ($tmpName === '' || !is_file($tmpName)) {
+        throw new RuntimeException('Uploaded temporary file is missing.');
     }
 
-    $size = getimagesize($tmpName);
-    if ($size === false) {
+    $size = @getimagesize($tmpName);
+    if ($size === false || empty($size[0]) || empty($size[1]) || empty($size[2])) {
         throw new RuntimeException('Uploaded file is not a valid image.');
+    }
+
+    $width = (int) $size[0];
+    $height = (int) $size[1];
+    if ($width < 1 || $height < 1 || $width > 10000 || $height > 10000 || ($width * $height) > 40000000) {
+        throw new RuntimeException('Image dimensions are outside allowed limits (max 10000px / 40MP).');
+    }
+
+    $headerMime = image_type_to_mime_type((int) $size[2]);
+    if (class_exists('finfo')) {
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime = (string) $finfo->file($tmpName);
+    } elseif (function_exists('mime_content_type')) {
+        $mime = (string) mime_content_type($tmpName);
+    } else {
+        $mime = $headerMime;
+    }
+
+    $allowed = media_allowed_mimes();
+    if (!isset($allowed[$mime]) || $mime !== $headerMime) {
+        throw new RuntimeException('Only valid JPG, PNG, and WebP images are allowed.');
     }
 
     $dir = media_upload_dir();

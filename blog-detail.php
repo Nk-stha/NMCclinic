@@ -47,6 +47,9 @@ $schema = public_blog_schema($post, $canonical, $imageUrl);
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= public_e($seo['title']) ?></title>
 <meta name="description" content="<?= public_e($seo['description']) ?>">
+<?php if (!empty($seo['keywords'])): ?>
+<meta name="keywords" content="<?= public_e((string) $seo['keywords']) ?>">
+<?php endif; ?>
 <link rel="canonical" href="<?= public_e($seo['canonical']) ?>">
 <meta name="robots" content="<?= public_e($seo['robots']) ?>">
 <meta property="og:title" content="<?= public_e($seo['og_title']) ?>">
@@ -264,6 +267,7 @@ function public_blog_seo(int $postId, string $title, string $description, string
     return [
         'title' => (string) $row['meta_title'],
         'description' => (string) $row['meta_description'],
+        'keywords' => trim((string) ($row['meta_keywords'] ?? '')),
         'canonical' => (string) ($row['canonical_url'] ?: $canonical),
         'robots' => ((int) $row['robots_index'] === 1 ? 'index' : 'noindex') . ', ' . ((int) $row['robots_follow'] === 1 ? 'follow' : 'nofollow'),
         'og_title' => (string) ($row['og_title'] ?: $row['meta_title']),

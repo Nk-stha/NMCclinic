@@ -35,15 +35,34 @@ function content_icons(): array
         'trust' => '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>',
         'excellence' => '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"></path><path d="M12 18v4"></path><path d="m4.93 4.93 2.83 2.83"></path><path d="m16.24 16.24 2.83 2.83"></path><path d="M2 12h4"></path><path d="M18 12h4"></path><path d="m4.93 19.07 2.83-2.83"></path><path d="m16.24 7.76 2.83-2.83"></path></svg>',
         'community' => '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
-        // Fallback for DB specialties without their own icon (home cards).
-        'generic' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"></path><path d="M5 12h14"></path><circle cx="12" cy="12" r="8"></circle></svg>',
+        'orthopedic' => $open . '<path d="M17.5 4.5a2.5 2.5 0 0 0-3.5 3.5l-6 6a2.5 2.5 0 1 0-3.5 3.5 2.5 2.5 0 0 0 3.5 0l6-6a2.5 2.5 0 1 0 3.5-3.5 2.5 2.5 0 0 0 0-3.5z"></path></svg>',
+        'surgery' => $open . '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>',
+        'pulmonology' => $open . '<path d="M12 3v7"></path><path d="M12 10c-2-1-4.5-1.5-6.5.5C3.5 12.5 3 16.5 4 19c.6 1.4 2.2 2 3.8 1.5 1.4-.4 2.2-1.5 2.2-3V10z"></path><path d="M12 10c2-1 4.5-1.5 6.5.5 2 2 2.5 6 1.5 8.5-.6 1.4-2.2 2-3.8 1.5-1.4-.4-2.2-1.5-2.2-3V10z"></path></svg>',
+        // Solid symmetric medical cross fallback for DB specialties without a dedicated icon.
+        'generic' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3a1 1 0 0 0-1 1v5H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h5v5a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-5h5a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-5V4a1 1 0 0 0-1-1h-4z"/></svg>',
     ];
 }
 
-// Icon by specialty slug: own key, then known aliases, else generic.
+// Icon by specialty slug: own key, known aliases, keyword match, else solid medical cross.
 function spec_icon(string $slug): string
 {
     $icons = content_icons();
     $alias = ['nephrology' => 'kidney', 'obstetrics-gynecology' => 'women', 'laboratory-services' => 'laboratory'];
-    return $icons[$slug] ?? $icons[$alias[$slug] ?? 'generic'] ?? $icons['generic'];
+    if (isset($icons[$slug])) {
+        return $icons[$slug];
+    }
+    if (isset($alias[$slug], $icons[$alias[$slug]])) {
+        return $icons[$alias[$slug]];
+    }
+    $lower = strtolower($slug);
+    if (str_contains($lower, 'orthop') || str_contains($lower, 'trauma') || str_contains($lower, 'truma') || str_contains($lower, 'hand')) {
+        return $icons['orthopedic'];
+    }
+    if (str_contains($lower, 'surg') || str_contains($lower, 'laparoscop')) {
+        return $icons['surgery'];
+    }
+    if (str_contains($lower, 'pulmon') || str_contains($lower, 'respirat') || str_contains($lower, 'chest')) {
+        return $icons['pulmonology'];
+    }
+    return $icons['generic'];
 }
