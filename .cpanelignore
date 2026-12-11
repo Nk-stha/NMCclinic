@@ -1,0 +1,38 @@
+# cPanel deployment exclusion list
+# These paths are NOT included in the update zip so that
+# existing user data and environment config are preserved.
+
+# --- User-uploaded assets (NEVER overwrite on cPanel) ---
+uploads/
+uploads/media/
+
+# --- Environment / secrets (per-server, never deploy) ---
+.env
+.env.example
+
+# --- Database (import once via phpMyAdmin, never redeploy) ---
+db.sql
+migrations/
+
+# --- Git internals ---
+.git/
+.gitignore
+
+# --- Docker-only files (not used on cPanel) ---
+docker-compose.yml
+docker-compose.override.yml
+Dockerfile
+DOCKER.md
+.dockerignore
+
+# --- Dev / docs artifacts ---
+docs/
+plan/
+tests/
+.thumbnail
+graphify-out/
+
+# --- Misc ---
+NMCclinic.zip
+*.log
+*.bak
